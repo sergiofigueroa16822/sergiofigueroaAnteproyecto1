@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototipo|sergiofigueroa</title>
+  <!--ESTE CODIGO ESTA RESPAlDADO RESERVANDOME CUALQUIER DERECHO SOBRE LA REDACCION DEL CODIGO Y LA CARGA EN SERVICIOS DE ALMACENAMIENTO WEB, TODO EL CODIGO CORRESPONDE SOLO A UNA VERSION DEMO
+  REDACTADA CON EL UNICO FIN DE ACOMPAÑAR EL ANTEPROYECTO Y POSTERIOR PROYECTO DEL RAMO SEMINARIO DE TITULO-->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, sans-serif; background: #f1f5f9; }
+    .panel { background: white; border-radius: 1.5rem; border: 1px solid #e2e8f0; box-shadow: 0 10px 15px -3px rgba(0,0,0,.08); }
+    .doc-item { cursor: pointer; transition: .2s; border-left: 6px solid #cbd5e1; user-select: none; }
+    .doc-item:hover { transform: translateX(2px); }
+    .doc-item.checked { background: #059669 !important; color: white !important; border-left-color: #064e3b !important; }
+    .sag-req { border-left-color: #22c55e !important; }
+    .salud-req { border-left-color: #ef4444 !important; }
+    .cites-req { border-left-color: #8b5cf6 !important; }
+    .dest-req { border-left-color: #0ea5e9 !important; }
+    .incoterm-req { border-left-color: #f59e0b !important; }
+    .muted { opacity: .55; }
+  </style>
+</head>
+<body class="p-4 lg:p-8">
+  <header class="max-w-7xl mx-auto mb-8 bg-slate-900 p-6 rounded-[2.5rem] text-white flex flex-col md:flex-row justify-between items-center gap-4 border-b-4 border-blue-600 shadow-2xl">
+    <div class="flex items-center gap-4">
+      <div class="bg-blue-600 p-4 rounded-2xl text-2xl font-black italic">SRD</div>
+      <div>
+        <h1 class="text-xl font-black uppercase italic tracking-tighter">sistema de revision documental <span class="text-blue-400 block text-[10px] tracking-[0.4em]">pre-SIXES por Sergio Figueroa</span></h1>
+      </div>
+    </div>
+    <div class="flex gap-10 items-center">
+      <div class="text-right">
+        <span class="block text-[8px] font-bold text-slate-500 uppercase">Dólar Aduana</span>
+        <input type="number" id="tca" value="948.20" min="1" step="0.01" oninput="main()" class="bg-transparent text-xl font-black text-white text-right outline-none w-28">
+      </div>
+      <div id="status" class="px-6 py-2 rounded-full bg-red-600 text-[10px] font-black uppercase self-center shadow-lg">Documentacion Requerida</div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8">
+    <section class="lg:col-span-3 space-y-6">
+      <div class="panel p-6 border-t-8 border-blue-600">
+        <h2 class="text-[10px] font-black text-slate-400 uppercase mb-4">1. Tipo de Operación</h2>
+
+        <label class="text-[9px] font-bold text-slate-500 uppercase">Destinación Aduanera</label>
+        <select id="dest" onchange="main()" class="w-full p-3 bg-slate-100 rounded-xl font-black text-xs mb-4 outline-none border">
+          <optgroup label="Ingreso">
+            <option value="import">Importación (DIN)</option>
+            <option value="adm_temp">Admisión Temporal</option>
+            <option value="almacen_particular">Almacén Particular</option>
+            <option value="atpa">Admisión Temporal para Perfeccionamiento Activo</option>
+            <option value="reingreso_deposito">Reingreso - Depósito</option>
+            <option value="transito">Tránsito</option>
+            <option value="transbordo">Transbordo</option>
+            <option value="redestinacion">Redestinación</option>
+          </optgroup>
+          <optgroup label="Salida">
+            <option value="export">Exportación (DUS)</option>
+            <option value="reexport">Reexportación</option>
+            <option value="salida_temporal">Salida Temporal</option>
+            <option value="rancho">Rancho / Transbordo Operacional</option>
+          </optgroup>
+        </select>
+
+        <label class="text-[9px] font-bold text-slate-500 uppercase">Incoterm 2020</label>
+        <select id="incoterm" onchange="main()" class="w-full p-3 bg-slate-900 text-white rounded-xl font-black text-xs mb-4 outline-none">
+          <option value="EXW">EXW - Ex Works</option>
+          <option value="FCA">FCA - Free Carrier</option>
+          <option value="FAS">FAS - Free Alongside Ship</option>
+          <option value="FOB" selected>FOB - Free on Board</option>
+          <option value="CFR">CFR - Cost and Freight</option>
+          <option value="CIF">CIF - Cost, Insurance and Freight</option>
+          <option value="CPT">CPT - Carriage Paid To</option>
+          <option value="CIP">CIP - Carriage and Insurance Paid To</option>
+          <option value="DAP">DAP - Delivered at Place</option>
+          <option value="DPU">DPU - Delivered at Place Unloaded</option>
+          <option value="DDP">DDP - Delivered Duty Paid</option>
+        </select>
+
+        
+<select id="puertoOrigen" class="w-full p-3 bg-slate-100 rounded-xl font-black text-xs mb-4 outline-none border" onchange="checkRebajaPuerto()">
+  <option value="">Seleccionar Puerto Origen</option>
+  <option value="shanghai">Shanghai (China - 100% rebaja)</option>
+  <option value="losangeles">Los Angeles (USA - 97% rebaja)</option>
+  <option value="rotterdam">Rotterdam (UE - 99% rebaja)</option>
+  <option value="busan">Busan (Corea - 98% rebaja)</option>
+  <option value="callao">Callao (Perú - 99% rebaja)</option>
+  <option value="manzanillo">Manzanillo (México - 98% rebaja)</option>
+  <option value="valparaiso">Valparaíso (Chile - 0%)</option>
+</select>
+<div id="rebajaDisplay" class="p-3 bg-blue-50 border rounded text-sm font-bold hidden"></div>
+<div class="p-3 bg-red-50 rounded-xl border border-red-100 mb-3">
+          <p class="text-[8px] font-black text-red-600 uppercase">Transferencia de Riesgo</p>
+          <p id="riesgo_txt" class="text-[10px] font-bold text-slate-700 italic mt-1"></p>
+        </div>
+
+        <div class="p-3 bg-sky-50 rounded-xl border border-sky-100">
+          <p class="text-[8px] font-black text-sky-700 uppercase">Base normativa referencial</p>
+          <p id="norma_txt" class="text-[10px] font-bold text-slate-700 mt-1"></p>
+        </div>
+      </div>
+
+      <div class="panel p-6 bg-blue-50/50">
+        <h2 class="text-[10px] font-black text-blue-600 uppercase mb-4">2. Liquidación Seguro</h2>
+        <div class="flex justify-between items-center mb-3 gap-2">
+          <label class="text-[9px] font-bold text-slate-500 uppercase">Tasa %</label>
+          <input type="number" id="tasa" value="1.5" step="0.1" min="0" max="99.9" oninput="main()" class="w-20 p-1 border rounded font-black text-right">
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-blue-100 text-center">
+          <p class="text-[8px] font-black text-slate-400 uppercase">Suma Asegurada (F+F+P)</p>
+          <p id="sa_display" class="text-lg font-black text-blue-700">USD 0.00</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="lg:col-span-5 space-y-6">
+      <div class="panel p-6 bg-slate-900 shadow-2xl">
+        <h2 class="text-[10px] font-black text-slate-500 uppercase mb-4">3. Clasificación Arancelaria | Sistema Armonizado</h2>
+        <input type="text" id="hs" maxlength="8" inputmode="numeric" oninput="sanitizeHS(); main()" placeholder="12345678" class="w-full p-4 bg-slate-800 text-blue-400 text-4xl lg:text-5xl font-mono font-black rounded-2xl text-center outline-none border-2 border-slate-700 focus:border-blue-500 transition-all">
+        <div id="hs_desc" class="mt-4 p-4 bg-slate-800/40 rounded-xl text-center text-xs font-black text-white uppercase italic">Sin restricciones</div>
+      </div>
+
+      <div class="panel p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-4">
+          <div>
+            <label class="text-[9px] font-bold text-slate-400 uppercase">Valor FOB / Valor Base (USD)</label>
+            <input type="number" id="fob" value="0" min="0" step="0.01" oninput="main()" class="w-full p-3 bg-slate-50 rounded-xl font-black text-blue-600 border">
+          </div>
+          <div>
+            <label class="text-[9px] font-bold text-slate-400 uppercase">Flete (USD)</label>
+            <input type="number" id="flete" value="0" min="0" step="0.01" oninput="main()" class="w-full p-3 bg-slate-50 rounded-xl font-black border">
+          </div>
+          <div>
+            <label class="text-[9px] font-bold text-slate-400 uppercase">Seguro / Prima (USD)</label>
+            <input type="text" id="prima_usd" readonly class="w-full p-3 bg-slate-100 rounded-xl font-black border" value="0.00">
+          </div>
+          <div>
+            <label class="text-[9px] font-bold text-slate-400 uppercase">Observación Incoterm</label>
+            <div id="inc_note" class="w-full p-3 bg-amber-50 rounded-xl font-black border text-[10px] text-amber-700">Sin observaciones</div>
+          </div>
+        </div>
+        <div id="tax_panel" class="bg-slate-900 p-6 rounded-[2rem] flex flex-col justify-between shadow-xl">
+          <div class="space-y-1">
+            <div class="flex justify-between text-[10px] font-bold"><span class="text-slate-500">BASE CIF:</span><span id="cif_usd" class="text-blue-400">USD 0.00</span></div>
+            <div class="flex justify-between text-[10px] font-bold"><span class="text-slate-500">ADVALOREM:</span><span id="adv_usd" class="text-slate-300">USD 0.00</span></div>
+            <div class="flex justify-between text-[10px] font-bold"><span class="text-slate-500">IVA:</span><span id="iva_usd" class="text-slate-300">USD 0.00</span></div>
+          </div>
+          <div class="pt-4 border-t border-slate-800">
+            <p class="text-[8px] text-blue-400 font-black uppercase">Impuestos Totales CLP</p>
+            <p id="total_clp" class="text-3xl font-black text-white leading-none">$ 0</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lg:col-span-4">
+      <div class="panel p-6 min-h-[600px] flex flex-col">
+        <div class="flex justify-between items-center mb-6 gap-3">
+          <h2 class="text-[10px] font-black text-slate-800 uppercase italic">4. Documentacion Requerida segun destinacion aduanera y clasificacion arancelaria </h2>
+          <span id="counter" class="bg-slate-900 text-white px-3 py-1 rounded-lg text-[10px] font-black italic">0/0</span>
+        </div>
+        <div id="list" class="space-y-2 flex-grow overflow-y-auto"></div>
+        <button id="btn_tramitar" disabled class="w-full mt-6 py-6 rounded-[2rem] bg-slate-200 text-slate-400 font-black text-[11px] uppercase tracking-widest transition-all shadow-xl">
+          Generar Borrador Aduanero
+        </button>
+      <label class="doc-item dest-req flex items-center p-3 mb-2 rounded border cursor-pointer hover:bg-gray-50"><input type="checkbox" class="mr-3 w-4 h-4" data-doc="Certificado de Origen (según puerto)"><span class="text-sm font-medium">Certificado de Origen (según puerto)</span></label></div>
+    </section>
+  </main>
+
+  <script>
+    const ARANCEL_DB = {
+      "01042010": { n: "Caprinos reproductores de raza pura", vb: "SAG", docs: ["SAG: Cert. Zoosanitario"] },
+      "01051110": { n: "Gallos y gallinas reproductores de peso <= 185g", vb: "SAG", docs: ["SAG: Cert. Zoosanitario"] },
+      "01061100": { n: "Primates vivos", vb: "SAG", docs: ["SAG: Cert. Zoosanitario", "CITES"] },
+      "02011000": { n: "Canales o medias canales de bovino, frescas", vb: "SAG/AS", docs: ["Salud: CDA Salud", "SAG: V.B. SAG"] },
+      "02013000": { n: "Carne de bovino deshuesada, fresca o refrigerada", vb: "SAG/AS", docs: ["Salud: CDA Salud"] },
+      "02031100": { n: "Canales o medias canales de porcino, frescas", vb: "SAG/AS", docs: ["Salud: CDA Salud"] },
+      "02042100": { n: "Canales o medias canales de ovino, frescas o refrigeradas", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud", "SAG: V.B. SAG"] },
+      "02042200": { n: "Cortes de ovino sin deshuesar, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02042300": { n: "Carne de ovino deshuesada, fresca o refrigerada", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02043000": { n: "Canales o medias canales de cordero, congeladas", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud", "SAG: V.B. SAG"] },
+      "02044100": { n: "Canales o medias canales de ovino, congeladas", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02044210": { n: "Paleta de ovino sin deshuesar, congelada", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02044220": { n: "Pierna de ovino sin deshuesar, congelada", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02044230": { n: "Silla de ovino sin deshuesar, congelada", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02044290": { n: "Los demás cortes de ovino sin deshuesar, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02044300": { n: "Carne de ovino deshuesada, congelada", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02045000": { n: "Carne de animales de la especie caprina", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud", "SAG: V.B. SAG"] },
+      "02050000": { n: "Carne de caballos, asnos o mulos, fresca, refrigerada o congelada", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud", "SAG: V.B. SAG"] },
+      "02061000": { n: "Despojos de bovino, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud", "SAG: V.B. SAG"] },
+      "02062100": { n: "Lenguas de bovino, congeladas", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02062200": { n: "Hígados de bovino, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02062900": { n: "Los demás despojos de bovino, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02063000": { n: "Despojos de porcino, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02064100": { n: "Hígados de porcino, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02064910": { n: "Manos y patas de porcino, congeladas", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02064920": { n: "Orejas de porcino, congeladas", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02064990": { n: "Los demás despojos de porcino, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02068000": { n: "Los demás despojos comestibles, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02069000": { n: "Los demás despojos comestibles, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02071100": { n: "Gallo o gallina sin trocear, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud", "SAG: V.B. SAG"] },
+      "02071210": { n: "Gallo o gallina sin trocear, congelados (peso < 2kg)", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02071290": { n: "Gallo o gallina sin trocear, congelados (peso >= 2kg)", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02071300": { n: "Trozos y despojos de gallo o gallina, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02071411": { n: "Pechugas de gallo o gallina deshuesadas, congeladas", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02071419": { n: "Los demás trozos de gallo o gallina deshuesados, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02071421": { n: "Mitades o cuartos de gallo o gallina sin deshuesar, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02071422": { n: "Pechugas y sus trozos de gallo o gallina sin deshuesar, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02071423": { n: "Muslos y sus trozos de gallo o gallina sin deshuesar, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02071424": { n: "Alas de gallo o gallina, congeladas", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02071429": { n: "Los demás trozos de gallo o gallina sin deshuesar, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02071430": { n: "Despojos de gallo o gallina, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02072400": { n: "Pavo sin trocear, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02072500": { n: "Pavo sin trocear, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02072600": { n: "Trozos y despojos de pavo, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02072710": { n: "Pechugas de pavo, congeladas", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02072790": { n: "Los demás trozos y despojos de pavo, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02074100": { n: "Pato sin trocear, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02074200": { n: "Pato sin trocear, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02074300": { n: "Hígados grasos de pato, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02074400": { n: "Los demás trozos/despojos de pato, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02074500": { n: "Los demás trozos/despojos de pato, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02075100": { n: "Ganso sin trocear, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02075200": { n: "Ganso sin trocear, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02075300": { n: "Hígados grasos de ganso, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02075400": { n: "Los demás trozos/despojos de ganso, frescos o refrigerados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02075500": { n: "Los demás trozos/despojos de ganso, congelados", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] },
+      "02076000": { n: "Carne y despojos de pintada", vb: "Requiere Autorizacion Sanitaria /SAG", docs: ["Salud: CDA Salud"] }
+    };
+
+    const RISKS = {
+      EXW: "Riesgo total del comprador desde la bodega del vendedor.",
+      FCA: "Riesgo se transfiere al entregar la carga al transportista designado.",
+      FAS: "Riesgo del vendedor termina cuando la mercancía queda al costado del buque.",
+      FOB: "Riesgo del vendedor termina al cargar la mercancía al buque.",
+      CFR: "Igual que FOB, pero vendedor paga el flete internacional.",
+      CIF: "Igual que CFR, pero vendedor contrata el seguro.",
+      CPT: "El vendedor paga transporte hasta destino convenido; el riesgo se transfiere al entregar al transportista.",
+      CIP: "Igual que CPT, pero vendedor además contrata seguro.",
+      DAP: "Vendedor asume riesgo y costos hasta el punto acordado en destino, sin descargar.",
+      DPU: "Vendedor asume riesgo y costos hasta entregar y descargar en destino convenido.",
+      DDP: "Vendedor asume riesgo y costos hasta destino convenido, incluyendo tributos pactados."
+    };
+
+    const INCOTERM_DOCS = {
+      EXW: ["Incoterm EXW consignado en factura", "Orden de retiro / Pickup", "Instrucciones de embarque"],
+      FCA: ["Incoterm FCA consignado en factura", "Documento de entrega al transportista"],
+      FAS: ["Incoterm FAS consignado en factura", "Constancia de puesta al costado del buque"],
+      FOB: ["Incoterm FOB consignado en factura", "BL / Documento Transporte"],
+      CFR: ["Incoterm CFR consignado en factura", "BL / Documento Transporte", "Comprobante de flete internacional"],
+      CIF: ["Incoterm CIF consignado en factura", "BL / Documento Transporte", "Póliza o Certificado de Seguro"],
+      CPT: ["Incoterm CPT consignado en factura", "Documento de transporte", "Comprobante de flete"],
+      CIP: ["Incoterm CIP consignado en factura", "Documento de transporte", "Póliza o Certificado de Seguro"],
+      DAP: ["Incoterm DAP consignado en factura", "Documento de transporte", "Detalle del punto de entrega"],
+      DPU: ["Incoterm DPU consignado en factura", "Documento de transporte", "Constancia de descarga pactada"],
+      DDP: ["Incoterm DDP consignado en factura", "Documento de transporte", "Soporte de tributos y gastos asumidos por vendedor"]
+    };
+
+    const DEST_DB = {
+      import: {
+        label: "Importación (DIN)",
+        norma: "Compendio de Normas Aduaneras, Capítulo 3: Ingreso de Mercancías.",
+        flow: "ingreso",
+        docs: ["Destinación: Declaración de Ingreso (DIN)", "Factura Comercial", "BL / AWB / Carta de Porte", "Packing List"],
+        exento: false
+      },
+      adm_temp: {
+        label: "Admisión Temporal",
+        norma: "Compendio de Normas Aduaneras, Capítulo 3: Ingreso de Mercancías.",
+        flow: "ingreso",
+        docs: ["Destinación: Declaración de Admisión Temporal", "Factura Comercial", "BL / AWB / Carta de Porte", "Antecedentes de permanencia temporal"],
+        exento: false
+      },
+      almacen_particular: {
+        label: "Almacén Particular",
+        norma: "Compendio de Normas Aduaneras, Capítulo 3: Ingreso de Mercancías.",
+        flow: "ingreso",
+        docs: ["Destinación: Declaración de Almacén Particular", "Factura Comercial", "Documento de Transporte", "Autorización del recinto habilitado"],
+        exento: false
+      },
+      atpa: {
+        label: "Admisión Temporal para Perfeccionamiento Activo",
+        norma: "Compendio de Normas Aduaneras, Capítulo 3: Ingreso de Mercancías.",
+        flow: "ingreso",
+        docs: ["Destinación: Declaración ATPA", "Factura Comercial", "Documento de Transporte", "Antecedentes del proceso productivo"],
+        exento: false
+      },
+      reingreso_deposito: {
+        label: "Reingreso - Depósito",
+        norma: "Compendio de Normas Aduaneras, Capítulo 3: Ingreso de Mercancías.",
+        flow: "ingreso",
+        docs: ["Destinación: Declaración de Reingreso", "Documento de salida previa", "Documento de Transporte", "Identificación de mercancía reingresada"],
+        exento: false
+      },
+      transito: {
+        label: "Tránsito",
+        norma: "Compendio de Normas Aduaneras, Capítulo 3: Ingreso de Mercancías.",
+        flow: "ingreso",
+        docs: ["Destinación: Declaración de Tránsito", "MIC/DTA o documento equivalente", "Documento de Transporte", "Guía de Tránsito Internacional"],
+        exento: true
+      },
+      transbordo: {
+        label: "Transbordo",
+        norma: "Compendio de Normas Aduaneras, Capítulo 3: Ingreso de Mercancías.",
+        flow: "ingreso",
+        docs: ["Destinación: Declaración de Transbordo", "Manifiesto de carga", "Documento de Transporte", "Instrucción de conexión o cambio de medio"],
+        exento: true
+      },
+      redestinacion: {
+        label: "Redestinación",
+        norma: "Compendio de Normas Aduaneras, Capítulo 3: Ingreso de Mercancías.",
+        flow: "ingreso",
+        docs: ["Destinación: Declaración de Redestinación", "Manifiesto de carga", "Documento de Transporte", "Instrucción de traslado a otra Aduana"],
+        exento: true
+      },
+      export: {
+        label: "Exportación (DUS)",
+        norma: "Compendio de Normas Aduaneras, Capítulo 4: Salida de Mercancías.",
+        flow: "salida",
+        docs: ["Destinación: DUS - Aceptación a Trámite", "Factura de Exportación", "Packing List", "Mandato para despacho de salida"],
+        exento: true
+      },
+      reexport: {
+        label: "Reexportación",
+        norma: "Compendio de Normas Aduaneras, Capítulo 4: Salida de Mercancías.",
+        flow: "salida",
+        docs: ["Destinación: DUS - Reexportación", "Documento de ingreso previo", "Documento de Transporte", "Mandato para despacho de salida"],
+        exento: true
+      },
+      salida_temporal: {
+        label: "Salida Temporal",
+        norma: "Compendio de Normas Aduaneras, Capítulo 4: Salida de Mercancías.",
+        flow: "salida",
+        docs: ["Destinación: DUS - Salida Temporal", "Documento de identificación de mercancías", "Documento de Transporte", "Mandato para despacho de salida"],
+        exento: true
+      },
+      rancho: {
+        label: "Rancho / Transbordo Operacional",
+        norma: "Compendio de Normas Aduaneras, Capítulo 4: Salida de Mercancías.",
+        flow: "salida",
+        docs: ["Destinación: Documento simplificado / DUS según operación", "Lista de rancho / provisiones", "Documento de abastecimiento"],
+        exento: true
+      }
+    };
+
+    const DOCS_BASE = ["Carátula de Carpeta", "Factura Comercial", "Documento de Transporte", "Packing List"];
+    let currentDocs = [];
+    let checks = new Set();
+
+    function sanitizeHS() {
+      const input = document.getElementById('hs');
+      input.value = input.value.replace(/\D/g, '').slice(0, 8);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function decodeHtml(str) {
+      return String(str)
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&');
+    }
+
+    function fmtUSD(v) {
+      return `USD ${Number(v || 0).toFixed(2)}`;
+    }
+
+    function getIncotermCosts(inc, valorBase, flete, prima) {
+      switch (inc) {
+        case 'EXW':
+        case 'FCA':
+        case 'FAS':
+        case 'FOB':
+          return { base: valorBase + flete + prima, note: 'Base referencial: valor base + flete + seguro.' };
+        case 'CFR':
+        case 'CPT':
+          return { base: valorBase + prima, note: 'Se asume que el valor pactado ya incorpora el flete; se suma el seguro.' };
+        case 'CIF':
+        case 'CIP':
+          return { base: valorBase, note: 'Se asume que el valor pactado ya incorpora flete y seguro.' };
+        case 'DAP':
+        case 'DPU':
+        case 'DDP':
+          return { base: valorBase, note: 'Valor referencial. Conviene desglosar comercialmente transporte, seguro y tributos.' };
+        default:
+          return { base: valorBase + flete + prima, note: 'Base referencial general.' };
+      }
+    }
+
+    function classifyDoc(d) {
+      if (d.includes('CITES')) return 'cites-req';
+      if (d.includes('Salud')) return 'salud-req';
+      if (d.includes('SAG')) return 'sag-req';
+      if (d.startsWith('Destinación:')) return 'dest-req';
+      if (d.toLowerCase().includes('incoterm') || d.toLowerCase().includes('seguro') || d.toLowerCase().includes('flete') || d.toLowerCase().includes('entrega')) return 'incoterm-req';
+      return '';
+    }
+
+    function main() {
+      const hs = document.getElementById('hs').value.trim();
+      const valorBase = Math.max(0, parseFloat(document.getElementById('fob').value) || 0);
+      const flete = Math.max(0, parseFloat(document.getElementById('flete').value) || 0);
+      const tasaPct = Math.max(0, parseFloat(document.getElementById('tasa').value) || 0);
+      const inc = document.getElementById('incoterm').value;
+      const tca = Math.max(1, parseFloat(document.getElementById('tca').value) || 1);
+      const dest = document.getElementById('dest').value;
+      const destData = DEST_DB[dest];
+
+      document.getElementById('riesgo_txt').innerText = RISKS[inc] || '';
+      document.getElementById('norma_txt').innerText = destData ? destData.norma : 'Compendio de Normas Aduaneras.';
+
+      const tasaDecimal = tasaPct / 100;
+      const sa = tasaDecimal < 1 ? (valorBase + flete) / (1 - tasaDecimal) : 0;
+      const prima = sa * tasaDecimal;
+      document.getElementById('sa_display').innerText = fmtUSD(sa);
+      document.getElementById('prima_usd').value = prima.toFixed(2);
+
+      const incCalc = getIncotermCosts(inc, valorBase, flete, prima);
+      document.getElementById('inc_note').innerText = incCalc.note;
+
+      const cif = incCalc.base;
+      const adval = cif * 0.06;
+      const iva = (cif + adval) * 0.19;
+      const totalUSD = adval + iva;
+      const totalCLP = Math.round(totalUSD * tca);
+      const isExento = destData ? destData.exento : false;
+
+      document.getElementById('cif_usd').innerText = fmtUSD(cif);
+      document.getElementById('adv_usd').innerText = isExento ? 'EXENTO' : fmtUSD(adval);
+      document.getElementById('iva_usd').innerText = isExento ? 'EXENTO' : fmtUSD(iva);
+      document.getElementById('total_clp').innerText = isExento ? '$ 0 (EXENTO)' : `$ ${totalCLP.toLocaleString('es-CL')}`;
+      document.getElementById('tax_panel').classList.toggle('muted', isExento);
+
+      let listDocs = [...DOCS_BASE];
+
+      if (destData) listDocs.push(...destData.docs);
+      if (INCOTERM_DOCS[inc]) listDocs.push(...INCOTERM_DOCS[inc]);
+
+      const item = ARANCEL_DB[hs];
+      if (item) {
+        document.getElementById('hs_desc').innerText = `${item.n} (${item.vb})`;
+        listDocs.push(...item.docs);
+      } else if (hs.length === 8) {
+        document.getElementById('hs_desc').innerText = 'Código no cargado en la base local solo es un prototipo';
+      } else {
+        document.getElementById('hs_desc').innerText = destData ? `${destData.label} | sin codigo cargado` : 'Sin restricciones';
+      }
+
+      if (valorBase > 1000) listDocs.push('Mandato Aduanero');
+      if (destData && destData.flow === 'salida') listDocs.push('Documento Único de Salida (DUS-AT)');
+      if (dest === 'transito') listDocs.push('Control de salida / continuidad de tránsito');
+      if (['CIF', 'CIP'].includes(inc)) listDocs.push('Verificación de cobertura de seguro');
+      if (['CFR', 'CPT'].includes(inc)) listDocs.push('Verificación documental del flete internacional');
+      if (['DAP', 'DPU', 'DDP'].includes(inc)) listDocs.push('Cláusula comercial con punto de entrega definido');
+      if (['FOB', 'FAS', 'FCA'].includes(inc)) listDocs.push('Verificación del punto de entrega al transportista / buque');
+      if (dest === 'export' || dest === 'reexport' || dest === 'salida_temporal') listDocs.push('Legalización de salida');
+
+      listDocs = [...new Set(listDocs)];
+
+      if (JSON.stringify(listDocs) !== JSON.stringify(currentDocs)) {
+        currentDocs = listDocs;
+        checks.clear();
+        renderList();
+      }
+      updateStatus();
+    }
+
+    function renderList() {
+      const box = document.getElementById('list');
+      box.innerHTML = currentDocs.map(d => {
+        const cls = classifyDoc(d);
+        const active = checks.has(d) ? 'checked' : '';
+        const safe = escapeHtml(d);
+        return `<div data-doc="${safe}" class="doc-item p-4 mb-2 rounded-xl text-[10px] font-black uppercase bg-slate-50 border ${cls} ${active}" onclick="toggleDocFromEl(this)">${safe} ${checks.has(d) ? '✓' : ''}</div>`;
+      }).join('');
+      document.getElementById('counter').innerText = `${checks.size}/${currentDocs.length}`;
+    }
+
+    function toggleDocFromEl(el) {
+      toggleDoc(decodeHtml(el.getAttribute('data-doc')));
+    }
+
+    function toggleDoc(d) {
+      if (checks.has(d)) checks.delete(d); else checks.add(d);
+      renderList();
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const btn = document.getElementById('btn_tramitar');
+      const st = document.getElementById('status');
+      const valorBase = parseFloat(document.getElementById('fob').value) || 0;
+      const ok = checks.size === currentDocs.length && currentDocs.length > 0 && valorBase > 0;
+
+      if (ok) {
+        btn.disabled = false;
+        btn.className = 'w-full mt-6 py-6 rounded-[2rem] bg-blue-600 text-white font-black text-[11px] uppercase tracking-widest shadow-2xl cursor-pointer hover:scale-105 transition-all';
+        st.innerText = 'Operación Validada';
+        st.className = 'px-6 py-2 rounded-full bg-green-500 text-white text-[10px] font-black uppercase shadow-lg';
+      } else {
+        btn.disabled = true;
+        btn.className = 'w-full mt-6 py-6 rounded-[2rem] bg-slate-200 text-slate-400 font-black text-[11px] uppercase tracking-widest shadow-xl';
+        st.innerText = 'Carpeta Bloqueada';
+        st.className = 'px-6 py-2 rounded-full bg-red-600 text-white text-[10px] font-black uppercase shadow-lg';
+      }
+    }
+
+    window.addEventListener('load', main);
+  </script>
+
+<script>
+const rebajas = {
+  "shanghai": "China: 100% rebaja arancelaria (0%)",
+  "losangeles": "USA: 97% rebaja (arancel 3%)",
+  "rotterdam": "UE: 99% rebaja (arancel 1%)",
+  "busan": "Corea: 98% rebaja (arancel 2%)",
+  "callao": "Perú: 99% rebaja (arancel 1%)",
+  "manzanillo": "México: 98% rebaja (arancel 2%)",
+  "valparaiso": "Chile: Sin rebaja"
+};
+function checkRebajaPuerto() {
+  const puerto = document.getElementById("puertoOrigen").value;
+  const display = document.getElementById("rebajaDisplay");
+  const certLabel = document.querySelector('input[data-doc*="Certificado de Origen"]')?.closest('label');
+  if (puerto && rebajas[puerto]) {
+    display.textContent = rebajas[puerto];
+    display.classList.remove("hidden");
+    if (certLabel) certLabel.style.display = "flex";
+  } else {
+    display.classList.add("hidden");
+    if (certLabel) certLabel.style.display = "none";
+  }
+}
+window.checkRebajaPuerto = checkRebajaPuerto;
+</script>
+</body>
+</html>
